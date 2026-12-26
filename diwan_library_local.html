@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مكتبة ديوان الملوك</title>
+<meta name="description" content="مكتبة ديوان الملوك لعرض الكتب والبحث عنها وطلبها عبر واتساب.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ea;--card:#fffdf7;--ink:#14241d;--muted:#5f6c64;--line:#d9cba4;--green:#0b3b2c;--deep:#062319;--gold:#d4af5a;--wood:#6b3f22}
+:root[data-theme=dark]{--bg:#08150f;--card:#10241b;--ink:#f1ead6;--muted:#a9b5a8;--line:#4a4528;color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Tajawal,Tahoma,sans-serif}
+header{background:var(--deep);padding:18px 16px 0;text-align:center;color:#f3e9c9;border-bottom:4px double var(--gold)}
+.arch{max-width:520px;margin:auto;border:2px solid var(--gold);border-bottom:0;border-radius:260px 260px 0 0;outline:1px solid var(--gold);outline-offset:6px;padding:56px 22px 20px;background:var(--green)}
+h1,h2,h3{font-family:Amiri,serif;margin:0;line-height:1.5}h1{font-family:'Aref Ruqaa',Amiri,serif;font-size:clamp(30px,8vw,50px);color:var(--gold);cursor:pointer;user-select:none}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+input,textarea{width:100%;max-width:100%}textarea{min-height:90px}button{cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#search{border:2px solid var(--gold);border-radius:30px;text-align:center}
+.main,.act{display:inline-block;background:var(--green);color:#f6e7bb;border:1px solid var(--gold);border-radius:8px;padding:11px 14px;font-weight:700;text-decoration:none;text-align:center}
+.danger{color:#c0392b}button:disabled{opacity:.5}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:22px 8px;margin-top:28px}
+.book{border:0;background:none;border-radius:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.cover{height:200px;margin:0 16px;display:flex;align-items:center;justify-content:center;background:var(--green);color:var(--gold);border-radius:3px;border-inline-start:6px solid var(--gold);box-shadow:0 8px 14px #0005;overflow:hidden;font:700 20px Amiri,serif;text-align:center;padding:8px}
+.cover img{width:100%;height:100%;object-fit:cover}
+.plank{height:13px;background:var(--wood);border-top:2px solid var(--gold);box-shadow:0 7px 9px #0004}
+.book strong{font:700 18px/1.6 Amiri,serif;padding:10px 6px 0}.book small{color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-top:4px double var(--gold);border-radius:10px;padding:20px;margin-top:26px;white-space:pre-line}
+form{white-space:normal}label{display:block;font-weight:700;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:14px;width:min(540px,94vw);max-height:86vh;overflow:auto;white-space:pre-line}
+dialog::backdrop{background:#000a}dialog .cover{width:150px;height:220px;margin:8px auto}
+#sheet{margin-bottom:0;width:100%;max-width:540px;border-radius:20px 20px 0 0}
+#sheet .act,#sheet button{display:block;width:100%;margin-top:10px}
+#msg{position:fixed;bottom:0;inset-inline:0;background:var(--gold);color:#1d1505;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px}
+@media(max-width:480px){main{padding:18px 12px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{height:185px;margin:0 10px}.arch{padding-top:42px}}
+</style>
+</head>
+<body>
+<header><div class="arch"><h1 id="brand">مكتبة ديوان الملوك</h1><div id="welcome"></div></div></header>
+<main id="store">
+<input id="search" type="search" placeholder="ابحث بعنوان الكتاب أو المؤلف أو التصنيف" aria-label="بحث">
+<div class="shelf" id="shelf"></div><p id="empty">جاري فتح المكتبة…</p>
+<section class="panel" id="contact"></section>
+</main>
+<main id="login" hidden><h2>الإدارة</h2><label for="code">كلمة المرور</label><input id="code" type="password" autocomplete="current-password"><p class="actions"><button class="main" id="enter">دخول</button><button id="back">رجوع للمكتبة</button></p></main>
+<main id="admin" hidden>
+<div class="row"><h2>إدارة المكتبة</h2><button id="out">خروج</button></div>
+<form class="panel" id="bookForm"><h3 id="formTitle">إضافة كتاب</h3><div id="fields"></div>
+<label for="img">صورة الغلاف</label><input id="img" type="file" accept="image/*">
+<label for="text">نص الكتاب (اكتبه أو الصقه هنا)</label><textarea id="text" style="min-height:220px"></textarea>
+<label for="pdf">ملف الكتاب PDF</label><input id="pdf" type="file" accept="application/pdf">
+<label for="big">أو رابط PDF خارجي (اختياري)</label><input id="big" type="url" dir="ltr" placeholder="https://">
+<label><input id="open" type="checkbox" style="width:auto"> القراءة مفتوحة للزبناء</label>
+<p class="actions"><button class="main" id="saveBook">حفظ الكتاب</button><button type="button" id="cancel">إفراغ الخانات</button></p>
+<p class="hint">تُحفظ الملفات داخل هذا المتصفح وعلى هذا الجهاز فقط.</p></form>
+<section class="panel" id="list"></section>
+<form class="panel" id="setForm"><h3>معلومات المكتبة</h3><div id="sfields"></div><p><button class="main">حفظ المعلومات</button></p></form>
+<section class="panel"><h3>نسخة احتياطية</h3><p class="hint">يمكنك تصدير بيانات المكتبة ونقل ملف النسخة إلى جهاز آخر، ثم استيراده هناك. هذا نقل يدوي وليس مزامنة تلقائية.</p><div class="actions"><button type="button" id="export">تصدير نسخة احتياطية</button><label class="main" style="cursor:pointer">استيراد نسخة احتياطية<input id="import" type="file" accept="application/json" hidden></label></div></section>
+</main>
+<dialog id="dlg"></dialog><dialog id="sheet"></dialog><div id="msg" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const BOOK=[['title','عنوان الكتاب *'],['author','المؤلف *'],['category','التصنيف'],['publisher','دار النشر'],['year','سنة النشر'],['language','اللغة'],['pages','عدد الصفحات','number'],['isbn','ردمك (ISBN)'],['price','الثمن بالدرهم *','number'],['qty','الكمية المتوفرة *','number'],['pay','رابط الأداء بالبطاقة البنكية (اختياري)'],['desc','نبذة عن الكتاب','area'],['toc','الفهرس (كل فصل في سطر)','area']];
+const SET=[['welcome','عبارة الترحيب'],['about','وصف المكتبة','area'],['phone','رقم الهاتف / واتساب'],['address','العنوان'],['instagram','إنستغرام'],['pay','رابط الأداء بالبطاقة البنكية (يبدأ بـ https://)'],['hours','أوقات العمل','area']];
+const DEFAULTS={welcome:'مرحباً بكم في مكتبة ديوان الملوك',about:'📚 كتب مختارة لكل القراء\n📲 اطلب عبر واتساب',phone:'0714446881',address:'Ouarzazate hay Lkods',instagram:'@ayoub_soolde',hours:'جميع أيام الأسبوع'};
+let settings={...DEFAULTS},books=[],editing=null,db=null,fails=0;
+const ADMIN_CODE='aboubaker mohammed'; // غيّر كلمة المرور من هنا قبل نشر الملف إن أردت.
+function say(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,4500)}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('DiwanAlMulookLocal',1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains('books'))d.createObjectStore('books',{keyPath:'id'});if(!d.objectStoreNames.contains('settings'))d.createObjectStore('settings',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+function getAll(store){return new Promise((res,rej)=>{const r=tx(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function getOne(store,key){return new Promise((res,rej)=>{const r=tx(store).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(store,value){return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).put(value);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function remove(store,key){return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function cover(b){const c=el('div',b.image?'':b.title,'cover');if(b.image){const i=el('img');i.src=URL.createObjectURL(b.image);i.alt=b.title;c.append(i)}return c}
+function fields(root,list,pre){list.forEach(([k,n,t])=>{const l=el('label',n),i=el(t==='area'?'textarea':'input');i.id=pre+k;l.htmlFor=i.id;if(t==='number'){i.type='number';i.min=0;i.step='any'}root.append(l,i)})}
+function link(text,href){const a=el('a',text,'act');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}
+function details(b){const d=$('dlg');d.replaceChildren(cover(b),el('h2',b.title));
+BOOK.slice(1).forEach(([k,n])=>{if(k!=='pay'&&b[k]!==''&&b[k]!=null)d.append(el('div',n.replace(' *','').replace(' (كل فصل في سطر)','')+': '+b[k]))});
+if(b.pdf)d.append(link('📄 فتح الكتاب PDF',b.pdf instanceof Blob?URL.createObjectURL(b.pdf):b.pdf));
+if(b.open&&b.text)d.append(el('div',b.text));
+if(!b.open&&(b.text||b.pdf))d.append(el('div','🔒 قراءة الكتاب مغلقة حالياً'));
+d.append(b.qty>0?btn('🛒 شراء الكتاب',()=>buy(b),'main'):el('strong','غير متوفر للشراء حالياً'),' ',btn('إغلاق',()=>d.close()));d.showModal()}
+function buy(b){const s=$('sheet'),pay=b.pay||settings.pay||'',phone=(settings.phone||'').replace(/\D/g,'').replace(/^0/,'212');s.replaceChildren(el('h3',b.title+' — '+b.price+' درهم'),el('div','اختر طريقة الشراء'));
+if(pay.startsWith('https://'))s.append(link('💳 الأداء بالبطاقة البنكية',pay));
+if(phone)s.append(link('💬 الطلب عبر واتساب','https://wa.me/'+phone+'?text='+encodeURIComponent('السلام عليكم، أريد طلب كتاب: '+b.title+' — '+b.author)));
+s.append(btn('إلغاء',()=>s.close()));s.showModal()}
+function render(){ $('welcome').textContent=settings.welcome||'';
+const q=$('search').value.trim().toLowerCase(),shown=books.filter(b=>[b.title,b.author,b.category].join(' ').toLowerCase().includes(q));
+$('shelf').replaceChildren();shown.forEach(b=>{const c=btn('',()=>details(b),'book');c.append(cover(b),el('div','','plank'),el('strong',b.title),el('small',b.author+'، '+b.price+' درهم'));$('shelf').append(c)});
+$('empty').hidden=shown.length>0;$('empty').textContent=books.length?'لا يوجد كتاب بهذا البحث.':'لا توجد كتب معروضة بعد.';
+const c=$('contact');c.replaceChildren(el('h3','عن المكتبة والتواصل'));
+[['about',''],['phone','الهاتف: '],['address','العنوان: '],['instagram','إنستغرام: '],['hours','أوقات العمل:\n']].forEach(([k,n])=>{if(settings[k])c.append(el('div',n+settings[k]))});
+const L=$('list');L.replaceChildren(el('h3','الكتب ('+books.length+')'));books.forEach(b=>{const r=el('div',null,'row'),s=el('span');let confirm=false;
+const del=btn('حذف',async()=>{if(!confirm){confirm=true;del.textContent='أكد الحذف';return}await remove('books',b.id);await refresh();say('تم حذف الكتاب')},'danger');
+s.append(btn('تعديل',()=>edit(b)),' ',del);r.append(el('span',b.title+' (الكمية: '+b.qty+')'),s);L.append(r)})}
+async function refresh(){books=(await getAll('books')).sort((a,b)=>(b.added||0)-(a.added||0));const s=await getOne('settings','main');settings=s?.value||{...DEFAULTS};render()}
+function view(id){['store','login','admin'].forEach(v=>$(v).hidden=v!==id)}
+function edit(b){editing=b;BOOK.forEach(([k])=>$('b_'+k).value=b?.[k]??'');$('img').value=$('pdf').value=$('big').value=$('text').value='';$('open').checked=b?.open??false;$('formTitle').textContent=b?'تعديل: '+b.title:'إضافة كتاب';$('saveBook').disabled=false;if(b)$('bookForm').scrollIntoView({behavior:'smooth'})}
+$('bookForm').onsubmit=async e=>{e.preventDefault();const b={};BOOK.forEach(([k,,t])=>{const v=$('b_'+k).value.trim();b[k]=t==='number'&&v!==''?Number(v):v});
+if(!b.title||!b.author||b.price===''||b.qty===''){say('املأ العنوان والمؤلف والثمن والكمية');return}
+const old=editing,file=$('img').files[0],pdfFile=$('pdf').files[0],big=$('big').value.trim();
+if(pdfFile&&pdfFile.type!=='application/pdf'){say('اختر ملف PDF صحيحاً');return}
+if(big&&!big.startsWith('https://')){say('رابط الملف يجب أن يبدأ بـ https://');return}
+$('saveBook').disabled=true;
+try{b.id=old?.id||'b'+Date.now();b.image=file?file:(old?.image||null);b.pdf=pdfFile?pdfFile:(big||old?.pdf||null);b.text=$('text').value||old?.text||'';b.open=$('open').checked;b.added=old?.added||Date.now();await put('books',b);await refresh();edit(null);say('تم حفظ الكتاب بنجاح')}
+catch(err){console.error(err);say('تعذر الحفظ. قد تكون مساحة التخزين غير كافية.')}
+finally{$('saveBook').disabled=false}};
+$('setForm').onsubmit=async e=>{e.preventDefault();const s={};SET.forEach(([k])=>s[k]=$('s_'+k).value.trim());try{await put('settings',{id:'main',value:s});await refresh();say('تم حفظ المعلومات')}catch(e){say('تعذر حفظ المعلومات')}};
+let taps=0,timer;$('brand').onclick=()=>{clearTimeout(timer);timer=setTimeout(()=>taps=0,1800);if(++taps>=5){taps=0;view('login');$('code').focus()}};
+$('enter').onclick=()=>{if(fails>=5){say('محاولات كثيرة. أعد فتح الصفحة لاحقاً.');return}if($('code').value!==ADMIN_CODE){fails++;say('كلمة المرور غير صحيحة');return}fails=0;$('code').value='';SET.forEach(([k])=>$('s_'+k).value=settings[k]||'');view('admin')};
+$('code').onkeydown=e=>{if(e.key==='Enter')$('enter').click()};
+$('back').onclick=$('out').onclick=()=>view('store');$('cancel').onclick=()=>edit(null);$('search').oninput=render;
+fields($('fields'),BOOK,'b_');fields($('sfields'),SET,'s_');
+$('export').onclick=async()=>{try{const data={settings,books:await getAll('books')};const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diwan-library-backup.json';a.click();URL.revokeObjectURL(a.href);say('تم إنشاء النسخة الاحتياطية')}catch(e){say('تعذر إنشاء النسخة الاحتياطية')}};
+$('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.books))throw Error('invalid');for(const b of data.books)await put('books',b);if(data.settings)await put('settings',{id:'main',value:data.settings});await refresh();say('تم استيراد النسخة الاحتياطية')}catch(err){say('ملف النسخة الاحتياطية غير صالح')}e.target.value=''};
+(async()=>{try{db=await openDB();await refresh();$('empty').textContent=books.length?'لا يوجد كتاب بهذا البحث.':'لا توجد كتب معروضة بعد.'}catch(e){console.error(e);$('empty').textContent='هذا المتصفح لا يدعم التخزين المحلي المطلوب.';say('تعذر فتح قاعدة التخزين المحلية')}})();
+</script>
+</body></html>
